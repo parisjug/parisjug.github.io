@@ -1,33 +1,39 @@
 {
-    "event": "Soirée API via MCP et tests bien couverts",
-    "date": "2026-10-13",
+    "event": "Soirée Vidocq, la stack Java souveraine",
+    "date": "2026-12-08",
     "talks": [
         {
-            "title": "Reshap(e)r vos API en MCP Servers",
-            "speaker": "Laurent Broudoux"
+            "title": "Vidocq : quatre phrases, un TCK, et un runtime Jakarta EE complet",
+            "speaker": "Antoine et Yann"
         },
         {
-            "title": "La couverture du code n'est jamais à 100%",
-            "speaker": "Sidney Cohen"
+            "title": "30 minutes pour créer votre première application Vidocq, la stack Java souveraine 100 % européenne, sans aucune dépendance externe",
+            "speaker": "Sébastien Blanc"
         }
     ],
     "speakers": [
         {
-            "name": "Laurent Broudoux",
-            "title": "Architecte codeur cloud-native (Kubernetes, API, intégration) et fondateur du projet Microcks",
-            "contact": "@lbroudoux",
-            "avatar": "https://avatars.githubusercontent.com/u/1538635?v=4"
+            "name": "Antoine Sabot Durand",
+            "title": "Java Champion, ancien spec lead de Jakarta EE CDI, directeur technique chez SCIAM et co-créateur de Vidocq",
+            "contact": "@antoine.sabot-durand.net",
+            "avatar": "https://www.parisjug.org/images/speakers/antoine-sabot-durand_hu_682afad7e45ddbe5.jpg"
         },
         {
-            "name": "Sidney Cohen",
-            "title": "Développeur Java depuis 10 ans, 21 ans de développement au total",
-            "contact": "",
-            "avatar": "/img/question.png"
+            "name": "Yann Blazart",
+            "title": "Tech lead senior chez SCIAM, co-créateur de LangChain4j-CDI et de Vidocq",
+            "contact": "@yblazart.bsky.social",
+            "avatar": "https://www.parisjug.org/images/speakers/yann-blazart_hu_4c3da9524c8d9038.jpg"
+        },
+        {
+            "name": "Sébastien Blanc",
+            "title": "Directeur technique chez SCIAM, « Passion-Driven-Developer »",
+            "contact": "@sebi2706.bsky.social",
+            "avatar": "https://www.parisjug.org/images/speakers/sebastien-blanc_hu_ffa0e7b698d5d113.jpg"
         }
     ],
     "buffet": {
-        "sponsor": "EXALT IT",
-        "logo": "https://www.parisjug.org/img/sponsors/2026/exalt.svg",
-        "link": "https://www.parisjug.org/location/exalt/"
+        "sponsor": "SCIAM",
+        "logo": "https://www.parisjug.org/img/sponsors/2026/sciam.svg",
+        "link": "https://www.parisjug.org/about/sponsors#sciam"
     }
 }
