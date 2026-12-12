@@ -35,10 +35,12 @@ const CARD = {
     dateSize: 25.7,
     dateBaseline: 328.88,
     dateColor: '#333333',
-    // speaker name then contact handle
+    // speaker credits, one line per speaker once there are several
     speakerSize: 24.5,
     speakerBaseline: 400.52,
     speakerLeading: 32,
+    // last credit baseline that still clears the duck logo below
+    speakerMaxBottom: 435,
     // bottom logos
     logos: [
         { key: 'parisjugLogo', x: 49.086, y: 439.624, width: 265.941, height: 119.698 },
@@ -121,14 +123,32 @@ function joinFrench(items) {
     return `${kept.slice(0, -1).join(', ')} et ${kept[kept.length - 1]}`;
 }
 
-/** Largest size at which a single line still fits the text column. */
-function fitLine(font, text, maxSize) {
-    for (let size = maxSize; size > CARD.titleMinSize; size -= 0.5) {
-        if (font.getAdvanceWidth(text, size) <= CARD.titleMaxWidth) {
-            return size;
+/**
+ * The credit lines under the date. A talk given by several speakers gets one
+ * line each, name then handle ("par A @a" / "et B @b"), so no handle can be
+ * read as belonging to the wrong person. A single speaker keeps the older
+ * two-line form, name above handle.
+ */
+function layoutSpeakers(font, speakers) {
+    const lines = (speakers.length > 1
+        ? speakers.map((speaker, index) =>
+            [index === 0 ? 'par' : 'et', speaker.name, speaker.contact].filter(Boolean).join(' '))
+        : speakers.flatMap(speaker => [`par ${speaker.name}`, speaker.contact])
+    ).filter(Boolean);
+
+    for (let size = CARD.speakerSize; size > CARD.titleMinSize; size -= 0.5) {
+        const leading = CARD.speakerLeading * (size / CARD.speakerSize);
+        const widest = Math.max(0, ...lines.map(line => font.getAdvanceWidth(line, size)));
+        const bottom = CARD.speakerBaseline + leading * (lines.length - 1);
+        if (widest <= CARD.titleMaxWidth && bottom <= CARD.speakerMaxBottom) {
+            return { lines, size, leading };
         }
     }
-    return CARD.titleMinSize;
+    return {
+        lines,
+        size: CARD.titleMinSize,
+        leading: CARD.speakerLeading * (CARD.titleMinSize / CARD.speakerSize)
+    };
 }
 
 /** One <path> holding the outlines of a whole line of text. */
@@ -167,17 +187,11 @@ function buildCardSvg(talk, dateText, font, images) {
 
     parts.push(textPath(font, dateText, CARD.dateSize, CARD.dateBaseline, CARD.dateColor, centered));
 
-    // Names on one line, handles on the next, in the same order so each handle
-    // stays readable as the one belonging to the speaker above it.
-    const speakers = talk.speakers || [];
-    const nameLine = speakers.length ? `par ${joinFrench(speakers.map(s => s.name))}` : '';
-    const contactLine = joinFrench(speakers.map(s => s.contact));
-    const speakerSize = Math.min(fitLine(font, nameLine, CARD.speakerSize),
-        fitLine(font, contactLine, CARD.speakerSize));
-
-    parts.push(textPath(font, nameLine, speakerSize, CARD.speakerBaseline, '#000000', centered));
-    parts.push(textPath(font, contactLine, speakerSize,
-        CARD.speakerBaseline + CARD.speakerLeading, '#000000', centered));
+    const credits = layoutSpeakers(font, talk.speakers || []);
+    credits.lines.forEach((line, index) => {
+        parts.push(textPath(font, line, credits.size,
+            CARD.speakerBaseline + credits.leading * index, '#000000', centered));
+    });
 
     for (const logo of CARD.logos) {
         const href = images[logo.key];

@@ -75,8 +75,14 @@ It replaces the manual Google Slides export we used before.
 
 Each card shows the talk title, the event date, the speaker names and their contact handles, on the
 usual Paris JUG layout (black header bar, duck logo, JUG mark and Creative Commons badge). A talk
-whose `speaker` is an array gets every name on one line and every handle on the next, in the same
-order; the names must match the `speakers` entries for the handles to be picked up.
+whose `speaker` is an array gets one credit line per speaker, name then handle:
+
+```
+par Antoine Sabot Durand @antoine.sabot-durand.net
+      et Yann Blazart @yblazart.bsky.social
+```
+
+The names must match the `speakers` entries for the handles to be picked up.
 
 ### Usage
 
