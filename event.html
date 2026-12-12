@@ -45,7 +45,9 @@
                         const speaker = document.createElement('div');
                         speaker.className = 'speaker';
                         speaker.id = `talk${index + 1}-speaker`;
-                        speaker.innerText = talk.speaker;
+                        speaker.innerText = Array.isArray(talk.speaker)
+                            ? talk.speaker.join(' et ')
+                            : talk.speaker;
                         eventDetails.appendChild(speaker);
                     });
 

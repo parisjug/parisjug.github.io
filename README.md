@@ -9,7 +9,7 @@ Static web resources used from our OBS scenes when streaming our online events.
 The `event.json` file is the single source of truth for all event-related information and contains:
 - **Event title**: The main event name
 - **Event date**: The event date in ISO format (`YYYY-MM-DD`), used by the title cards
-- **Talks**: Array of talks with title and speaker name
+- **Talks**: Array of talks with title and speaker name, or an array of names for a talk given by several speakers
 - **Speakers**: Detailed speaker information (name, title, contact, avatar)
 - **Buffet sponsor**: Sponsor information including name, logo, and link
 
@@ -24,6 +24,10 @@ All pages that display event information automatically refresh every 10 seconds 
         {
             "title": "Talk Title",
             "speaker": "Speaker Name"
+        },
+        {
+            "title": "Talk Given Together",
+            "speaker": ["First Speaker", "Second Speaker"]
         }
     ],
     "speakers": [
@@ -69,8 +73,10 @@ All pages that display event information automatically refresh every 10 seconds 
 in `event.json`, ready to drop on a video editing timeline (kdenlive, DaVinci Resolve, Premiere...).
 It replaces the manual Google Slides export we used before.
 
-Each card shows the talk title, the event date, the speaker name and their contact handle, on the
-usual Paris JUG layout (black header bar, duck logo, JUG mark and Creative Commons badge).
+Each card shows the talk title, the event date, the speaker names and their contact handles, on the
+usual Paris JUG layout (black header bar, duck logo, JUG mark and Creative Commons badge). A talk
+whose `speaker` is an array gets every name on one line and every handle on the next, in the same
+order; the names must match the `speakers` entries for the handles to be picked up.
 
 ### Usage
 

@@ -112,6 +112,25 @@ function layoutTitle(font, title) {
     };
 }
 
+/** "A", "A et B", "A, B et C" — the French enumeration used on the cards. */
+function joinFrench(items) {
+    const kept = items.filter(Boolean);
+    if (kept.length <= 1) {
+        return kept[0] || '';
+    }
+    return `${kept.slice(0, -1).join(', ')} et ${kept[kept.length - 1]}`;
+}
+
+/** Largest size at which a single line still fits the text column. */
+function fitLine(font, text, maxSize) {
+    for (let size = maxSize; size > CARD.titleMinSize; size -= 0.5) {
+        if (font.getAdvanceWidth(text, size) <= CARD.titleMaxWidth) {
+            return size;
+        }
+    }
+    return CARD.titleMinSize;
+}
+
 /** One <path> holding the outlines of a whole line of text. */
 function textPath(font, text, fontSize, baseline, fill, anchor) {
     if (!text) {
@@ -147,9 +166,17 @@ function buildCardSvg(talk, dateText, font, images) {
     });
 
     parts.push(textPath(font, dateText, CARD.dateSize, CARD.dateBaseline, CARD.dateColor, centered));
-    parts.push(textPath(font, talk.speaker ? `par ${talk.speaker}` : '', CARD.speakerSize,
-        CARD.speakerBaseline, '#000000', centered));
-    parts.push(textPath(font, talk.contact || '', CARD.speakerSize,
+
+    // Names on one line, handles on the next, in the same order so each handle
+    // stays readable as the one belonging to the speaker above it.
+    const speakers = talk.speakers || [];
+    const nameLine = speakers.length ? `par ${joinFrench(speakers.map(s => s.name))}` : '';
+    const contactLine = joinFrench(speakers.map(s => s.contact));
+    const speakerSize = Math.min(fitLine(font, nameLine, CARD.speakerSize),
+        fitLine(font, contactLine, CARD.speakerSize));
+
+    parts.push(textPath(font, nameLine, speakerSize, CARD.speakerBaseline, '#000000', centered));
+    parts.push(textPath(font, contactLine, speakerSize,
         CARD.speakerBaseline + CARD.speakerLeading, '#000000', centered));
 
     for (const logo of CARD.logos) {
@@ -190,15 +217,23 @@ async function loadCardImages() {
     return Object.fromEntries(entries);
 }
 
+/** A talk is given either one speaker name or a list of them. */
+function speakerNames(talk) {
+    return (Array.isArray(talk.speaker) ? talk.speaker : [talk.speaker]).filter(Boolean);
+}
+
 /** Turn event.json into the list of talks the cards are built from. */
 function talksFromEvent(data) {
-    const speakers = new Map((data.speakers || []).map(s => [s.name, s]));
+    const known = new Map((data.speakers || []).map(s => [s.name, s]));
     return (data.talks || []).map(talk => {
-        const speaker = speakers.get(talk.speaker);
+        const names = speakerNames(talk);
         return {
             title: talk.title || '',
-            speaker: talk.speaker || '',
-            contact: speaker ? (speaker.contact || '') : ''
+            speaker: joinFrench(names),
+            speakers: names.map(name => ({
+                name,
+                contact: (known.get(name) || {}).contact || ''
+            }))
         };
     });
 }
