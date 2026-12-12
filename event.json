@@ -4,10 +4,13 @@
     "talks": [
         {
             "title": "Vidocq : quatre phrases, un TCK, et un runtime Jakarta EE complet",
-            "speaker": "Antoine et Yann"
+            "speaker": [
+                "Antoine Sabot Durand",
+                "Yann Blazart"
+            ]
         },
         {
-            "title": "30 minutes pour créer votre première application Vidocq, la stack Java souveraine 100 % européenne, sans aucune dépendance externe",
+            "title": "30 minutes pour créer votre première application Vidocq",
             "speaker": "Sébastien Blanc"
         }
     ],

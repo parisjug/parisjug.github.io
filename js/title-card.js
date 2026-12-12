@@ -35,10 +35,12 @@ const CARD = {
     dateSize: 25.7,
     dateBaseline: 328.88,
     dateColor: '#333333',
-    // speaker name then contact handle
+    // speaker credits, one line per speaker once there are several
     speakerSize: 24.5,
     speakerBaseline: 400.52,
     speakerLeading: 32,
+    // last credit baseline that still clears the duck logo below
+    speakerMaxBottom: 435,
     // bottom logos
     logos: [
         { key: 'parisjugLogo', x: 49.086, y: 439.624, width: 265.941, height: 119.698 },
@@ -112,6 +114,43 @@ function layoutTitle(font, title) {
     };
 }
 
+/** "A", "A et B", "A, B et C" — the French enumeration used on the cards. */
+function joinFrench(items) {
+    const kept = items.filter(Boolean);
+    if (kept.length <= 1) {
+        return kept[0] || '';
+    }
+    return `${kept.slice(0, -1).join(', ')} et ${kept[kept.length - 1]}`;
+}
+
+/**
+ * The credit lines under the date. A talk given by several speakers gets one
+ * line each, name then handle ("par A @a" / "et B @b"), so no handle can be
+ * read as belonging to the wrong person. A single speaker keeps the older
+ * two-line form, name above handle.
+ */
+function layoutSpeakers(font, speakers) {
+    const lines = (speakers.length > 1
+        ? speakers.map((speaker, index) =>
+            [index === 0 ? 'par' : 'et', speaker.name, speaker.contact].filter(Boolean).join(' '))
+        : speakers.flatMap(speaker => [`par ${speaker.name}`, speaker.contact])
+    ).filter(Boolean);
+
+    for (let size = CARD.speakerSize; size > CARD.titleMinSize; size -= 0.5) {
+        const leading = CARD.speakerLeading * (size / CARD.speakerSize);
+        const widest = Math.max(0, ...lines.map(line => font.getAdvanceWidth(line, size)));
+        const bottom = CARD.speakerBaseline + leading * (lines.length - 1);
+        if (widest <= CARD.titleMaxWidth && bottom <= CARD.speakerMaxBottom) {
+            return { lines, size, leading };
+        }
+    }
+    return {
+        lines,
+        size: CARD.titleMinSize,
+        leading: CARD.speakerLeading * (CARD.titleMinSize / CARD.speakerSize)
+    };
+}
+
 /** One <path> holding the outlines of a whole line of text. */
 function textPath(font, text, fontSize, baseline, fill, anchor) {
     if (!text) {
@@ -147,10 +186,12 @@ function buildCardSvg(talk, dateText, font, images) {
     });
 
     parts.push(textPath(font, dateText, CARD.dateSize, CARD.dateBaseline, CARD.dateColor, centered));
-    parts.push(textPath(font, talk.speaker ? `par ${talk.speaker}` : '', CARD.speakerSize,
-        CARD.speakerBaseline, '#000000', centered));
-    parts.push(textPath(font, talk.contact || '', CARD.speakerSize,
-        CARD.speakerBaseline + CARD.speakerLeading, '#000000', centered));
+
+    const credits = layoutSpeakers(font, talk.speakers || []);
+    credits.lines.forEach((line, index) => {
+        parts.push(textPath(font, line, credits.size,
+            CARD.speakerBaseline + credits.leading * index, '#000000', centered));
+    });
 
     for (const logo of CARD.logos) {
         const href = images[logo.key];
@@ -190,15 +231,23 @@ async function loadCardImages() {
     return Object.fromEntries(entries);
 }
 
+/** A talk is given either one speaker name or a list of them. */
+function speakerNames(talk) {
+    return (Array.isArray(talk.speaker) ? talk.speaker : [talk.speaker]).filter(Boolean);
+}
+
 /** Turn event.json into the list of talks the cards are built from. */
 function talksFromEvent(data) {
-    const speakers = new Map((data.speakers || []).map(s => [s.name, s]));
+    const known = new Map((data.speakers || []).map(s => [s.name, s]));
     return (data.talks || []).map(talk => {
-        const speaker = speakers.get(talk.speaker);
+        const names = speakerNames(talk);
         return {
             title: talk.title || '',
-            speaker: talk.speaker || '',
-            contact: speaker ? (speaker.contact || '') : ''
+            speaker: joinFrench(names),
+            speakers: names.map(name => ({
+                name,
+                contact: (known.get(name) || {}).contact || ''
+            }))
         };
     });
 }
